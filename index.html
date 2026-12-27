@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pakistan Cloud Intelligence</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#081321">
+</head>
+<body style="background:#081321;color:#e7f1f8">
+<div id="err" role="alert" hidden style="padding:10px 16px;background:#5a2330;color:#fff;overflow-wrap:anywhere"><span></span> <button id="fix">Reset app cache and reload</button></div>
+<script>function fail(m){const box=document.querySelector('#err');if(!box)return;box.hidden=false;box.firstElementChild.textContent+=(m+'. ')}
+addEventListener('error',e=>{const t=e.target;fail(t&&(t.src||t.href)?'Could not load '+(t.src||t.href):'App error: '+e.message)},true);
+document.querySelector('#fix').onclick=async()=>{try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())if(k.startsWith('pci-'))await caches.delete(k)}catch{}location.reload()};</script>
+<header><h1>Pakistan Cloud Intelligence</h1><select id="city" aria-label="City"></select><button id="reload">Refresh data</button></header>
+<nav id="nav"></nav>
+<main>
+<section data-t="Now" class="on"><h2>Current conditions</h2><p id="stamp" class="note" role="status">Loading dashboard…</p><button id="retry" hidden>Retry</button><div id="now" class="grid"></div><div class="forecast-head"><div><h2>10-day forecast</h2><p class="note">Daily model forecast · Pakistan local time</p></div></div><div id="forecast" class="forecast-grid" aria-live="polite"><p class="note">Loading forecast…</p></div></section>
+
+<section data-t="Satellite and map"><div class="bar">
+<select id="prod" aria-label="Product"></select><input type="date" id="date" aria-label="Image date">
+<button id="prev">Previous frame</button><button id="play">Play</button><button id="next">Next frame</button>
+<label>Opacity <input type="range" id="op" min="0" max="1" step=".05" value=".85"></label><button id="full">Full screen</button></div>
+<div id="map"></div><p id="sat" class="note" role="status"></p>
+<p class="note">EUMETSAT Meteosat IODC layers are selected from live WMS capabilities. NASA GIBS products are polar-orbiting imagery; availability and acquisition time vary by layer and date.</p></section>
+
+<section data-t="Sounding"><h2>Skew-T and hodograph</h2><p class="note">Model profile (Open-Meteo), not a radiosonde. Red: temperature. Green: dew point. Grey: dry adiabats.</p><div class="two"><canvas id="skew" width="500" height="520"></canvas><canvas id="hodo" width="500" height="520"></canvas></div><p id="snd"></p></section>
+
+<section data-t="Climatology"><h2>Monthly cloud cover</h2><div class="bar"><select id="year" aria-label="Year"></select><button id="load">Load year</button></div>
+<p id="cst" class="note" role="status">ERA5 reanalysis for the selected city. These are not PMD station observations.</p><canvas id="chart" height="260"></canvas><div id="ctab"></div></section>
+
+<section data-t="Clouds"><h2>Cloud encyclopedia</h2><input id="q" placeholder="Search cloud, weather or phase" aria-label="Search clouds"><div id="clouds"></div></section>
+<section data-t="Physics"><h2>Cloud physics and instability</h2><div id="phys"></div></section>
+<section data-t="Seasons and systems"><h2>Seasons and weather systems</h2><p class="note">General meteorology, not a station-based climatology.</p><div id="seas"></div></section>
+<section data-t="Sources"><h2>Data sources</h2><div id="src"></div></section>
+</main>
+
+<script>(()=>{const q=s=>document.querySelector(s);
+const K={cloud_cover:'Total cloud',cloud_cover_low:'Low cloud',cloud_cover_mid:'Middle cloud',cloud_cover_high:'High cloud',temperature_2m:'Temperature',dew_point_2m:'Dew point',relative_humidity_2m:'Humidity',wind_speed_10m:'Wind speed',wind_direction_10m:'Wind direction',wind_gusts_10m:'Wind gusts',pressure_msl:'Sea-level pressure',surface_pressure:'Surface pressure',cape:'CAPE',convective_inhibition:'CIN',lifted_index:'Lifted Index',freezing_level_height:'Freezing level',total_column_integrated_water_vapour:'Precipitable water',vertical_velocity_700hPa:'Vertical velocity 700 hPa',precipitation:'Precipitation',rain:'Rain',showers:'Showers',boundary_layer_height:'Boundary-layer height',wet_bulb_temperature_2m:'Wet-bulb temperature'};
+q('#now').innerHTML=Object.entries(K).map(([k,n])=>`<div data-card="${k}">${n}<b data-k="${k}">—</b></div>`).join('');
+document.querySelectorAll('section').forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.dataset.t;if(!i)b.className='on';b.onclick=()=>{document.querySelectorAll('section,nav button').forEach(e=>e.classList.remove('on'));s.classList.add('on');b.classList.add('on');if(s.querySelector('#map')){if(typeof initMap==='function')initMap();else q('#sat').textContent='Map module failed to load.'}};q('#nav').append(b)})})();</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script defer src="api.js"></script>
+<script defer src="data.js"></script>
+<script defer src="sounding.js"></script>
+<script defer src="satellite.js"></script>
+<script defer src="map.js"></script>
+<script defer src="climate.js"></script>
+<script defer src="app.js"></script>
+</body>
+</html>
